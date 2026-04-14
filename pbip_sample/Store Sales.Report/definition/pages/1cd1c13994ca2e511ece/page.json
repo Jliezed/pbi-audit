@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "1cd1c13994ca2e511ece",
+  "displayName": "New Stores",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6e3d3ef5bc142c58c9ae",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Sales"
+              }
+            },
+            "Property": "This Year Sales"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "Drillthrough"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "7ff973ea1e41b2273090",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "c543ad9eb04d733ab1ea",
+        "boundFilter": "6e3d3ef5bc142c58c9ae",
+        "fieldExpr": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Sales"
+              }
+            },
+            "Property": "This Year Sales"
+          }
+        }
+      }
+    ]
+  }
+}

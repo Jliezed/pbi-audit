@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DAX Measures Audit - Store Sales</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 12px; margin: 20px; }
+  h1 { font-size: 18px; }
+  .summary { background: #f0f0f0; padding: 10px; border-radius: 4px; margin-bottom: 15px; display: flex; gap: 15px; flex-wrap: wrap; }
+  .badge { padding: 4px 10px; border-radius: 12px; font-weight: bold; font-size: 12px; }
+  .badge-unused { background: #ffcccc; }
+  .badge-dax { background: #fff3cd; }
+  .badge-visual { background: #d4edda; }
+  .badge-both { background: #cce5ff; }
+  table { border-collapse: collapse; width: 100%; }
+  th { background: #2c3e50; color: white; padding: 6px 8px; text-align: left; position: sticky; top: 0; z-index: 10; }
+  td { padding: 4px 8px; border-bottom: 1px solid #ddd; vertical-align: top; max-width: 300px; }
+  tr:hover td { background: rgba(0,0,0,0.04); }
+  .unused { background-color: #ffcccc; }
+  .daxonly { background-color: #fff3cd; }
+  .visualonly { background-color: #d4edda; }
+  .both { background-color: #cce5ff; }
+  .formula-cell { font-family: Consolas, monospace; font-size: 10px; max-width: 350px; word-break: break-word; }
+  .filter-row { margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .filter-row label { font-weight: bold; }
+  select, input { padding: 4px; font-size: 12px; }
+  .pages-cell { font-size: 10px; color: #555; }
+  .callers-cell { font-size: 10px; color: #333; }
+  #count { font-weight: bold; }
+</style>
+<script>
+function filterTable() {
+  var statusFilter = document.getElementById('statusFilter').value;
+  var tableFilter = document.getElementById('tableFilter').value.toLowerCase();
+  var searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+  var rows = document.querySelectorAll('tbody tr');
+  var visible = 0;
+  rows.forEach(function(row) {
+    var status = row.getAttribute('data-status');
+    var table = row.getAttribute('data-table').toLowerCase();
+    var name = row.getAttribute('data-name').toLowerCase();
+    var formula = row.getAttribute('data-formula').toLowerCase();
+    var show = true;
+    if (statusFilter && status !== statusFilter) show = false;
+    if (tableFilter && !table.includes(tableFilter)) show = false;
+    if (searchFilter && !name.includes(searchFilter) && !formula.includes(searchFilter)) show = false;
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('count').textContent = visible + ' measures shown';
+}
+</script>
+</head>
+<body>
+<h1>DAX Measures Audit — Store Sales</h1>
+<div class="summary">
+  <span class="badge badge-unused">UNUSED: 10</span>
+  <span class="badge badge-dax">DAX only (helper): 5</span>
+  <span class="badge badge-visual">Visual only: 6</span>
+  <span class="badge badge-both">Visual + DAX: 3</span>
+  <span class="badge" style="background:#eee">Total: 24</span>
+</div>
+<div class="filter-row">
+  <label>Status:</label>
+  <select id="statusFilter" onchange="filterTable()">
+    <option value="">All</option>
+    <option value="UNUSED">UNUSED</option>
+    <option value="USED (DAX only)">USED (DAX only)</option>
+    <option value="USED (Visual only)">USED (Visual only)</option>
+    <option value="USED (Visual + DAX)">USED (Visual + DAX)</option>
+  </select>
+  <label>Table:</label>
+  <select id="tableFilter" onchange="filterTable()">
+    <option value="">All</option>
+    <option value="Sales">Sales</option>
+    <option value="Store">Store</option>
+  </select>
+  <label>Search:</label>
+  <input type="text" id="searchFilter" oninput="filterTable()" placeholder="measure name or formula...">
+  <span id="count">24 measures shown</span>
+</div>
+<table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Status</th>
+  <th>Measure Name</th>
+  <th>Table</th>
+  <th>Display Folder</th>
+  <th>DAX Formula</th>
+  <th>Pages Used In</th>
+  <th>Referenced By (other DAX)</th>
+  <th>Calls These Measures</th>
+</tr>
+</thead>
+<tbody>
+<tr class="unused" data-status="UNUSED" data-table="Sales" data-name="average unit price last year" data-formula="[avg $/unit ly]">
+  <td>1</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Average Unit Price Last Year</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Avg $/Unit LY]">[Avg $/Unit LY]</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Avg $/Unit LY</td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Sales" data-name="gross margin last year %" data-formula="[gross margin last year]/[totalsalesly]">
+  <td>2</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Gross Margin Last Year %</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Gross Margin Last Year]/[TotalSalesLY]">[Gross Margin Last Year]/[TotalSalesLY]</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Gross Margin Last Year</td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Sales" data-name="gross margin this year %" data-formula="[gross margin this year]/[totalsalesty]">
+  <td>3</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Gross Margin This Year %</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Gross Margin This Year]/[TotalSalesTY]">[Gross Margin This Year]/[TotalSalesTY]</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Gross Margin This Year</td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Sales" data-name="store count" data-formula="distinctcount([locationid])">
+  <td>4</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Store Count</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="DISTINCTCOUNT([LocationID])">DISTINCTCOUNT([LocationID])</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Sales" data-name="total sales variance" data-formula="[total sales var]">
+  <td>5</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Total Sales Variance</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Total Sales Var]">[Total Sales Var]</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Total Sales Var</td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Store" data-name="average selling area size" data-formula="average([sellingareasize])">
+  <td>6</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Average Selling Area Size</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="AVERAGE([SellingAreaSize])">AVERAGE([SellingAreaSize])</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Store" data-name="count of opendate" data-formula="counta('store'[opendate])">
+  <td>7</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Count of OpenDate</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="COUNTA('Store'[OpenDate])">COUNTA('Store'[OpenDate])</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Store" data-name="new stores target" data-formula="14">
+  <td>8</td>
+  <td><b>UNUSED</b></td>
+  <td><b>New Stores Target</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="14">14</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Store" data-name="open store count" data-formula="counta([opendate])">
+  <td>9</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Open Store Count</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="COUNTA([OpenDate])">COUNTA([OpenDate])</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="unused" data-status="UNUSED" data-table="Store" data-name="total stores" data-formula="counta([storenumbername])">
+  <td>10</td>
+  <td><b>UNUSED</b></td>
+  <td><b>Total Stores</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="COUNTA([StoreNumberName])">COUNTA([StoreNumberName])</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="daxonly" data-status="USED (DAX only)" data-table="Sales" data-name="avg $/unit ly" data-formula="if([total units last year]&lt;&gt;0, [totalsalesly]/[total units last year], blank())">
+  <td>11</td>
+  <td><b>USED (DAX only)</b></td>
+  <td><b>Avg $/Unit LY</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="IF([Total Units Last Year]&lt;&gt;0, [TotalSalesLY]/[Total Units Last Year], BLANK())">IF([Total Units Last Year]&lt;&gt;0, [TotalSalesLY]/[Total Units Last Year], BLANK())</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell">Average Unit Price Last Year</td>
+  <td class="callers-cell">Total Units Last Year</td>
+</tr>
+<tr class="daxonly" data-status="USED (DAX only)" data-table="Sales" data-name="gross margin last year" data-formula="calculate(sum([sum_grossmarginamount]), sales[scenarioid]=2)">
+  <td>12</td>
+  <td><b>USED (DAX only)</b></td>
+  <td><b>Gross Margin Last Year</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="CALCULATE(SUM([Sum_GrossMarginAmount]), Sales[ScenarioID]=2)">CALCULATE(SUM([Sum_GrossMarginAmount]), Sales[ScenarioID]=2)</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell">Gross Margin Last Year %</td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="daxonly" data-status="USED (DAX only)" data-table="Sales" data-name="gross margin this year" data-formula="calculate(sum([sum_grossmarginamount]), sales[scenarioid]=1)">
+  <td>13</td>
+  <td><b>USED (DAX only)</b></td>
+  <td><b>Gross Margin This Year</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="CALCULATE(SUM([Sum_GrossMarginAmount]), Sales[ScenarioID]=1)">CALCULATE(SUM([Sum_GrossMarginAmount]), Sales[ScenarioID]=1)</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell">Gross Margin This Year %</td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="daxonly" data-status="USED (DAX only)" data-table="Sales" data-name="total units last year" data-formula="calculate([totalunits], sales[scenarioid]=2)">
+  <td>14</td>
+  <td><b>USED (DAX only)</b></td>
+  <td><b>Total Units Last Year</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="CALCULATE([TotalUnits], Sales[ScenarioID]=2)">CALCULATE([TotalUnits], Sales[ScenarioID]=2)</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell">Avg $/Unit LY</td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="daxonly" data-status="USED (DAX only)" data-table="Sales" data-name="total units this year" data-formula="calculate([totalunits], sales[scenarioid]=1)">
+  <td>15</td>
+  <td><b>USED (DAX only)</b></td>
+  <td><b>Total Units This Year</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="CALCULATE([TotalUnits], Sales[ScenarioID]=1)">CALCULATE([TotalUnits], Sales[ScenarioID]=1)</span></td>
+  <td class="pages-cell"></td>
+  <td class="callers-cell">Avg $/Unit TY</td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Sales" data-name="average unit price" data-formula="[avg $/unit ty]">
+  <td>16</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>Average Unit Price</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Avg $/Unit TY]">[Avg $/Unit TY]</span></td>
+  <td class="pages-cell">Store Sales Overview</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Avg $/Unit TY</td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Sales" data-name="last year sales" data-formula="[totalsalesly]">
+  <td>17</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>Last Year Sales</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[TotalSalesLY]">[TotalSalesLY]</span></td>
+  <td class="pages-cell">District Monthly Sales, New Stores, Store Sales Overview</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Sales" data-name="sales per sq ft" data-formula="([totalsalesty]/(distinctcount([monthid])*sum(store[sellingareasize])))*12">
+  <td>18</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>Sales Per Sq Ft</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="([TotalSalesTY]/(DISTINCTCOUNT([MonthID])*SUM(Store[SellingAreaSize])))*12">([TotalSalesTY]/(DISTINCTCOUNT([MonthID])*SUM(Store[SellingAreaSize])))*12</span></td>
+  <td class="pages-cell">Store Sales Overview</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Sales" data-name="this year sales" data-formula="[totalsalesty]">
+  <td>19</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>This Year Sales</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[TotalSalesTY]">[TotalSalesTY]</span></td>
+  <td class="pages-cell">District Monthly Sales, New Stores, Store Sales Overview</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Sales" data-name="total sales variance %" data-formula="[total sales var %]">
+  <td>20</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>Total Sales Variance %</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[Total Sales Var %]">[Total Sales Var %]</span></td>
+  <td class="pages-cell">District Monthly Sales, New Stores</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell">Total Sales Var %</td>
+</tr>
+<tr class="visualonly" data-status="USED (Visual only)" data-table="Store" data-name="new stores" data-formula="calculate(counta([store type]), filter(all(store), [store type]=&quot;new store&quot;))">
+  <td>21</td>
+  <td><b>USED (Visual only)</b></td>
+  <td><b>New Stores</b></td>
+  <td>Store</td>
+  <td></td>
+  <td class="formula-cell"><span title="CALCULATE(COUNTA([Store Type]), FILTER(ALL(Store), [Store Type]=&quot;New Store&quot;))">CALCULATE(COUNTA([Store Type]), FILTER(ALL(Store), [Store Type]=&quot;New Store&quot;))</span></td>
+  <td class="pages-cell">Store Sales Overview</td>
+  <td class="callers-cell"></td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="both" data-status="USED (Visual + DAX)" data-table="Sales" data-name="avg $/unit ty" data-formula="if([total units this year]&lt;&gt;0, [totalsalesty]/[total units this year], blank())">
+  <td>22</td>
+  <td><b>USED (Visual + DAX)</b></td>
+  <td><b>Avg $/Unit TY</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="IF([Total Units This Year]&lt;&gt;0, [TotalSalesTY]/[Total Units This Year], BLANK())">IF([Total Units This Year]&lt;&gt;0, [TotalSalesTY]/[Total Units This Year], BLANK())</span></td>
+  <td class="pages-cell">District Monthly Sales</td>
+  <td class="callers-cell">Average Unit Price</td>
+  <td class="callers-cell">Total Units This Year</td>
+</tr>
+<tr class="both" data-status="USED (Visual + DAX)" data-table="Sales" data-name="total sales var" data-formula="[totalsalesty]-[totalsalesly]">
+  <td>23</td>
+  <td><b>USED (Visual + DAX)</b></td>
+  <td><b>Total Sales Var</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="[TotalSalesTY]-[TotalSalesLY]">[TotalSalesTY]-[TotalSalesLY]</span></td>
+  <td class="pages-cell">New Stores</td>
+  <td class="callers-cell">Total Sales Var %, Total Sales Variance</td>
+  <td class="callers-cell"></td>
+</tr>
+<tr class="both" data-status="USED (Visual + DAX)" data-table="Sales" data-name="total sales var %" data-formula="if([totalsalesly]&lt;&gt;0, [total sales var]/[totalsalesly], blank())">
+  <td>24</td>
+  <td><b>USED (Visual + DAX)</b></td>
+  <td><b>Total Sales Var %</b></td>
+  <td>Sales</td>
+  <td></td>
+  <td class="formula-cell"><span title="IF([TotalSalesLY]&lt;&gt;0, [Total Sales Var]/[TotalSalesLY], BLANK())">IF([TotalSalesLY]&lt;&gt;0, [Total Sales Var]/[TotalSalesLY], BLANK())</span></td>
+  <td class="pages-cell">New Stores, Store Sales Overview</td>
+  <td class="callers-cell">Total Sales Variance %</td>
+  <td class="callers-cell">Total Sales Var</td>
+</tr>
+</tbody>
+</table>
+<br>
+<footer style="margin-top:16px; font-size:11px; color:#888; border-top:1px solid #ddd; padding-top:8px;">
+  Generated by <a href="https://github.com/jliezed/pbi-audit" target="_blank" style="color:#2c3e50;">pbi-audit</a>
+  &mdash; &copy; <a href="https://github.com/jliezed" target="_blank" style="color:#2c3e50;">jliezed</a>
+  &mdash; MIT License &mdash; hover formula cells to see full DAX
+</footer>
+</body>
+</html>
