@@ -27,10 +27,10 @@ def parse_tmdl_measures(filepath):
 
     while i < len(lines):
         line = lines[i]
-        m = re.match(r'\tmeasure \'([^\']+)\'\s*=\s*(.*)', line)
+        m = re.match(r"\tmeasure (?:'([^']+)'|(\S+?))\s*=\s*(.*)", line)
         if m:
-            name = m.group(1)
-            formula_parts = [m.group(2)]
+            name = m.group(1) if m.group(1) is not None else m.group(2)
+            formula_parts = [m.group(3)]
 
             j = i + 1
             while j < len(lines):
@@ -40,7 +40,7 @@ def parse_tmdl_measures(filepath):
                     next_line,
                 ):
                     break
-                if re.match(r'\tmeasure \'', next_line):
+                if re.match(r'\tmeasure ', next_line):
                     break
                 if re.match(r'^[^\t]', next_line) and next_line.strip():
                     break
@@ -55,7 +55,7 @@ def parse_tmdl_measures(filepath):
                 if fm:
                     folder = fm.group(1).strip()
                     break
-                if re.match(r'\tmeasure \'', lines[k]):
+                if re.match(r'\tmeasure ', lines[k]):
                     break
 
             measures.append({
